@@ -22,6 +22,8 @@ export default function DocumentHighlighter({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [documentContent, setDocumentContent] = useState<string | null>(null);
+  const [resourceLoadCount, setResourceLoadCount] = useState(0);
+  const [resourceErrorCount, setResourceErrorCount] = useState(0);
 
   // Reset state when citation changes
   useEffect(() => {
@@ -29,6 +31,8 @@ export default function DocumentHighlighter({
       setIsLoading(true);
       setError(null);
       setDocumentContent(null);
+      setResourceLoadCount(0);
+      setResourceErrorCount(0);
       
       // Simulate loading document content
       // In a real implementation, this would fetch the document content
@@ -40,6 +44,15 @@ export default function DocumentHighlighter({
       }, 1000);
     }
   }, [citation]);
+
+  const handleResourceLoad = () => {
+    setResourceLoadCount(prev => prev + 1);
+  };
+
+  const handleResourceError = (error: Error) => {
+    setResourceErrorCount(prev => prev + 1);
+    console.warn('Resource loading error:', error.message);
+  };
 
   if (!citation) return null;
 
@@ -130,6 +143,24 @@ export default function DocumentHighlighter({
 
           {documentContent && !isLoading && !error && (
             <div className="prose max-w-none">
+              {/* Resource Preview Section */}
+              <div className="mb-6">
+                <h4 className="text-lg font-medium text-gray-900 mb-4">Resource Preview</h4>
+                <LazyResource
+                  citation={citation}
+                  className="mb-4"
+                  onLoad={handleResourceLoad}
+                  onError={handleResourceError}
+                />
+                
+                {/* Resource Loading Stats (for development) */}
+                {(resourceLoadCount > 0 || resourceErrorCount > 0) && (
+                  <div className="text-xs text-gray-500 mb-4">
+                    Resources: {resourceLoadCount} loaded, {resourceErrorCount} failed
+                  </div>
+                )}
+              </div>
+
               {/* Placeholder for document content */}
               <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-4">
                 <h4 className="text-sm font-medium text-yellow-800 mb-2">
@@ -137,7 +168,7 @@ export default function DocumentHighlighter({
                 </h4>
                 <p className="text-sm text-yellow-700">
                   Document highlighting and full content viewing is coming soon. 
-                  For now, you can see the citation information above.
+                  For now, you can see the citation information and resource preview above.
                 </p>
               </div>
               

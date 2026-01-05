@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Citation } from '@/types';
+import { useLazyLoading } from '@/hooks/useLazyLoading';
 import LazyImage from './LazyImage';
 import { 
   DocumentIcon, 
@@ -18,13 +19,6 @@ interface LazyResourceProps {
   onError?: (error: Error) => void;
 }
 
-interface ResourceState {
-  isLoading: boolean;
-  hasError: boolean;
-  errorMessage?: string;
-  retryCount: number;
-}
-
 const MAX_RETRIES = 2;
 const RETRY_DELAY = 1000;
 
@@ -34,12 +28,23 @@ export default function LazyResource({
   onLoad,
   onError
 }: LazyResourceProps) {
-  const [state, setState] = useState<ResourceState>({
-    isLoading: true,
-    hasError: false,
-    retryCount: 0
+  const {
+    isInView,
+    isLoading,
+    hasError,
+    error,
+    elementRef,
+    setLoading,
+    setError,
+    retry,
+    retryCount
+  } = useLazyLoading({
+    threshold: 0.1,
+    rootMargin: '50px',
+    triggerOnce: true,
+    enabled: true
   });
-  
+
   const retryTimeoutRef = useRef<NodeJS.Timeout>();
 
   // Determine resource type from file extension or MIME type
@@ -87,45 +92,49 @@ export default function LazyResource({
   const resourceUrl = getResourceUrl(citation);
 
   const handleRetry = () => {
-    if (state.retryCount >= MAX_RETRIES) return;
+    if (retryCount >= MAX_RETRIES) return;
     
-    setState(prev => ({
-      ...prev,
-      isLoading: true,
-      hasError: false,
-      retryCount: prev.retryCount + 1
-    }));
+    retry();
 
     // Simulate retry delay
     retryTimeoutRef.current = setTimeout(() => {
       // In a real implementation, this would retry the resource loading
-      setState(prev => ({
-        ...prev,
-        isLoading: false,
-        hasError: true,
-        errorMessage: 'Resource preview not available'
-      }));
+      const retryError = new Error('Resource preview not available');
+      setError(retryError);
+      onError?.(retryError);
     }, RETRY_DELAY);
   };
 
   const handleResourceLoad = () => {
-    setState(prev => ({
-      ...prev,
-      isLoading: false,
-      hasError: false
-    }));
+    setLoading(false);
     onLoad?.();
   };
 
   const handleResourceError = (error: Error) => {
-    setState(prev => ({
-      ...prev,
-      isLoading: false,
-      hasError: true,
-      errorMessage: error.message
-    }));
+    setError(error);
     onError?.(error);
   };
+
+  // Start loading when in view
+  useEffect(() => {
+    if (isInView && !isLoading && !hasError) {
+      setLoading(true);
+      
+      // Simulate loading for demonstration
+      const timer = setTimeout(() => {
+        if (!resourceUrl) {
+          const loadError = new Error('Resource preview not available');
+          setError(loadError);
+          onError?.(loadError);
+        } else {
+          setLoading(false);
+          onLoad?.();
+        }
+      }, 1000);
+
+      return () => clearTimeout(timer);
+    }
+  }, [isInView, resourceUrl, isLoading, hasError, setLoading, setError, onLoad, onError]);
 
   // Cleanup timeout on unmount
   useEffect(() => {
@@ -135,20 +144,6 @@ export default function LazyResource({
       }
     };
   }, []);
-
-  // Simulate loading for demonstration
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setState(prev => ({
-        ...prev,
-        isLoading: false,
-        hasError: !resourceUrl, // Error if no URL available
-        errorMessage: resourceUrl ? undefined : 'Resource preview not available'
-      }));
-    }, 1000);
-
-    return () => clearTimeout(timer);
-  }, [resourceUrl, state.retryCount]);
 
   const renderResourceIcon = () => {
     switch (resourceType) {
@@ -180,16 +175,16 @@ export default function LazyResource({
         <ExclamationTriangleIcon className="w-8 h-8 mx-auto mb-3" />
         <p className="text-sm font-medium mb-2">Preview unavailable</p>
         <p className="text-xs text-red-500 mb-3">
-          {state.errorMessage || 'Failed to load resource preview'}
+          {error?.message || 'Failed to load resource preview'}
         </p>
         
-        {state.retryCount < MAX_RETRIES && (
+        {retryCount < MAX_RETRIES && (
           <button
             onClick={handleRetry}
             className="inline-flex items-center px-3 py-1 text-xs bg-red-100 text-red-700 rounded hover:bg-red-200 transition-colors"
           >
             <ArrowPathIcon className="w-3 h-3 mr-1" />
-            Retry ({state.retryCount + 1}/{MAX_RETRIES + 1})
+            Retry ({retryCount + 1}/{MAX_RETRIES + 1})
           </button>
         )}
       </div>
@@ -261,10 +256,17 @@ export default function LazyResource({
   };
 
   return (
-    <div className={`${className}`}>
-      {state.isLoading ? renderLoadingState() : 
-       state.hasError ? renderErrorState() : 
-       renderResourcePreview()}
+    <div ref={elementRef as React.RefObject<HTMLDivElement>} className={`${className}`}>
+      {!isInView ? (
+        <div className="flex items-center justify-center bg-gray-100 text-gray-500 p-8 rounded-lg">
+          <div className="text-center">
+            {renderResourceIcon()}
+            <p className="text-sm mt-2">Resource preview will load when visible</p>
+          </div>
+        </div>
+      ) : isLoading ? renderLoadingState() : 
+        hasError ? renderErrorState() : 
+        renderResourcePreview()}
     </div>
   );
 }

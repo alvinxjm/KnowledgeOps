@@ -151,28 +151,28 @@ This implementation plan breaks down the chat UI improvements into discrete, man
     - Handle scroll position restoration
     - _Requirements: 6.1, 6.5, 8.1_
 
-- [-] 8. Enhance user experience features
+- [x] 8. Enhance user experience features
   - [x] 8.1 Improve citation and interaction features
     - Make citations clickable for document highlighting
     - Add empty state suggestions and examples
     - Improve message formatting and display
     - _Requirements: 6.3, 6.4_
 
-  - [-] 8.2 Add lazy loading for citation resources
+  - [x] 8.2 Add lazy loading for citation resources
     - Implement lazy loading for citation images/files
     - Add loading states for citation resources
     - Handle citation resource errors gracefully
     - _Requirements: 8.4_
 
-- [ ] 9. Integration and testing
-  - [ ] 9.1 Integrate all components in ChatInterface
+- [-] 9. Integration and testing
+  - [x] 9.1 Integrate all components in ChatInterface
     - Wire together all enhanced components
     - Ensure proper state management across components
     - Add comprehensive error boundaries
     - Test complete user flows
     - _Requirements: All requirements_
 
-  - [ ] 9.2 Write integration tests
+  - [-] 9.2 Write integration tests
     - Test complete user workflows (create, chat, delete sessions)
     - Test error scenarios and recovery
     - Test keyboard navigation and accessibility
