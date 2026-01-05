@@ -3,8 +3,8 @@
 @tailwind utilities;
 
 :root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
+  --foreground-rgb: 31, 41, 55;
+  --background-start-rgb: 249, 250, 251;
   --background-end-rgb: 255, 255, 255;
 }
 
@@ -35,8 +35,35 @@ a {
   text-decoration: none;
 }
 
+/* Improved text contrast for better readability */
+input, textarea, select {
+  color: rgb(31, 41, 55);
+  background-color: white;
+}
+
+input::placeholder, textarea::placeholder {
+  color: rgb(107, 114, 128);
+}
+
+/* Dark mode improvements */
 @media (prefers-color-scheme: dark) {
+  :root {
+    --foreground-rgb: 243, 244, 246;
+    --background-start-rgb: 17, 24, 39;
+    --background-end-rgb: 31, 41, 55;
+  }
+  
   html {
     color-scheme: dark;
+  }
+  
+  input, textarea, select {
+    color: rgb(243, 244, 246);
+    background-color: rgb(55, 65, 81);
+    border-color: rgb(75, 85, 99);
+  }
+  
+  input::placeholder, textarea::placeholder {
+    color: rgb(156, 163, 175);
   }
 }
