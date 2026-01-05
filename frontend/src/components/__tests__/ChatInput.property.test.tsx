@@ -7,6 +7,7 @@ import React from 'react';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import * as fc from 'fast-check';
 import ChatInput from '../ChatInput';
+import { TestProviders } from '../../test-utils/TestProviders';
 
 // Clean up after each test to prevent interference
 afterEach(() => {
@@ -31,14 +32,16 @@ describe('ChatInput Property Tests', () => {
           const mockOnSendMessage = jest.fn();
           
           const { container } = render(
-            <ChatInput
-              onSendMessage={mockOnSendMessage}
-              isLoading={isLoading}
-              disabled={disabled}
-              hasDocuments={hasDocuments}
-              maxLength={1000}
-              workspaceId="test-workspace"
-            />
+            <TestProviders>
+              <ChatInput
+                onSendMessage={mockOnSendMessage}
+                isLoading={isLoading}
+                disabled={disabled}
+                hasDocuments={hasDocuments}
+                maxLength={1000}
+                workspaceId="test-workspace"
+              />
+            </TestProviders>
           );
 
           const textarea = container.querySelector('textarea') as HTMLTextAreaElement;
@@ -102,14 +105,16 @@ describe('ChatInput Property Tests', () => {
           const message = textLines.join('\n');
           
           const { container } = render(
-            <ChatInput
-              onSendMessage={mockOnSendMessage}
-              isLoading={false}
-              disabled={false}
-              hasDocuments={true}
-              maxLength={5000}
-              workspaceId="test-workspace"
-            />
+            <TestProviders>
+              <ChatInput
+                onSendMessage={mockOnSendMessage}
+                isLoading={false}
+                disabled={false}
+                hasDocuments={true}
+                maxLength={5000}
+                workspaceId="test-workspace"
+              />
+            </TestProviders>
           );
 
           const textarea = container.querySelector('textarea') as HTMLTextAreaElement;
@@ -178,14 +183,16 @@ describe('ChatInput Property Tests', () => {
           const mockOnSendMessage = jest.fn();
           
           const { container } = render(
-            <ChatInput
-              onSendMessage={mockOnSendMessage}
-              isLoading={false}
-              disabled={false}
-              hasDocuments={true}
-              maxLength={5000}
-              workspaceId="test-workspace"
-            />
+            <TestProviders>
+              <ChatInput
+                onSendMessage={mockOnSendMessage}
+                isLoading={false}
+                disabled={false}
+                hasDocuments={true}
+                maxLength={5000}
+                workspaceId="test-workspace"
+              />
+            </TestProviders>
           );
 
           const textarea = container.querySelector('textarea') as HTMLTextAreaElement;
@@ -237,15 +244,17 @@ describe('ChatInput Property Tests', () => {
           const mockOnSendMessage = jest.fn();
           
           const { container } = render(
-            <ChatInput
-              onSendMessage={mockOnSendMessage}
-              isLoading={isLoading}
-              disabled={disabled}
-              hasDocuments={hasDocuments}
-              lastMessage={lastMessage}
-              maxLength={1000}
-              workspaceId="test-workspace"
-            />
+            <TestProviders>
+              <ChatInput
+                onSendMessage={mockOnSendMessage}
+                isLoading={isLoading}
+                disabled={disabled}
+                hasDocuments={hasDocuments}
+                lastMessage={lastMessage}
+                maxLength={1000}
+                workspaceId="test-workspace"
+              />
+            </TestProviders>
           );
 
           const textarea = container.querySelector('textarea') as HTMLTextAreaElement;

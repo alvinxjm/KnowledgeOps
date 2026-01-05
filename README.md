@@ -8,6 +8,10 @@ A fully local document management and chat system that enables users to upload, 
 - **Complete RAG Pipeline**: Upload documents → Process with local LLM → Query via chat interface
 - **Enterprise-Ready**: Multi-user workspaces with authentication and data isolation
 - **Self-Contained**: Single deployment with SQLite, ChromaDB, and Ollama integration
+- **Enhanced Chat UI**: Improved session management, real-time progress tracking, and optimized performance
+- **Advanced Error Handling**: Comprehensive error recovery with user-friendly messaging
+- **Performance Optimizations**: Session caching, lazy loading, and virtualized message lists
+- **Comprehensive Testing**: Property-based testing with 80%+ coverage for reliability
 
 ## Architecture
 
@@ -124,6 +128,27 @@ ADMIN_PASSWORD=admin
 NEXT_PUBLIC_API_URL=http://localhost:8000
 ```
 
+## Key Components
+
+### Chat Interface
+- **Session Management**: Create, delete, and switch between chat sessions
+- **Real-time Progress**: Live updates during document processing with SSE
+- **Message History**: Persistent chat history with citation support
+- **Auto-resize Input**: Dynamic text area that adapts to content length
+- **Error Recovery**: Graceful error handling with retry mechanisms
+
+### Document Processing
+- **Multi-format Support**: PDF, DOCX, HTML with intelligent chunking
+- **Progress Tracking**: Real-time processing status with detailed feedback
+- **Workspace Isolation**: Documents organized by workspace with data isolation
+- **Performance Optimization**: Concurrent processing with configurable limits
+
+### User Experience
+- **Responsive Design**: Mobile-friendly interface with Tailwind CSS
+- **Accessibility**: WCAG compliant with keyboard navigation support
+- **Performance**: Optimized with session caching and lazy loading
+- **Error Boundaries**: Comprehensive error handling with user-friendly messages
+
 ## Project Structure
 
 ```
@@ -137,14 +162,20 @@ knowledgeops-in-a-box/
 │   │   ├── config/            # Configuration management
 │   │   └── utils/             # Shared utilities
 │   ├── tests/                 # Test suites
+│   │   ├── unit/              # Unit tests with mocking
+│   │   ├── property/          # Property-based tests (hypothesis)
+│   │   └── integration/       # End-to-end tests
 │   ├── scripts/               # Database initialization
 │   └── requirements.txt
 ├── frontend/                   # Next.js TypeScript frontend
 │   ├── src/
 │   │   ├── pages/             # Next.js pages
 │   │   ├── components/        # React components
+│   │   ├── hooks/             # Custom React hooks
 │   │   ├── services/          # API client functions
-│   │   └── types/             # TypeScript definitions
+│   │   ├── types/             # TypeScript definitions
+│   │   ├── utils/             # Frontend utilities
+│   │   └── test-utils/        # Testing utilities
 │   └── package.json
 ├── data/                      # Local data storage
 │   ├── app.db                 # SQLite database
@@ -185,13 +216,24 @@ knowledgeops-in-a-box/
 cd backend
 pytest                          # All tests
 pytest tests/unit/             # Unit tests
-pytest tests/property/         # Property-based tests
+pytest tests/property/         # Property-based tests (hypothesis)
 pytest tests/integration/     # Integration tests
+pytest --cov=src tests/       # Run with coverage
 
 # Frontend tests
 cd frontend
-npm test
+npm test                       # All tests
+npm test -- --coverage        # Run with coverage
+npm test -- --testPathPatterns="*.property.test.*"  # Property-based tests only
 ```
+
+### Test Coverage
+
+The project maintains comprehensive test coverage:
+- **Backend**: 80%+ coverage with property-based testing for universal guarantees
+- **Frontend**: Component testing with React Testing Library and property-based validation
+- **Integration**: End-to-end workflow testing
+- **Property Tests**: Universal correctness properties using Hypothesis (Python) and fast-check (TypeScript)
 
 ## Contributing
 

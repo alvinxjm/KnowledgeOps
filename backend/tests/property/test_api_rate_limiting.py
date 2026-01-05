@@ -75,7 +75,7 @@ class TestAPIRateLimiting:
         
         # Should have some successful requests initially
         successful_requests = [r for r in responses if r in [200, 201]]
-        rate_limited_requests = [r for r in responses if r == 429]
+        rate_limited_requests = [r for r in responses if r == 429]  # Changed from 403 to 429
         
         # If we made enough requests, some should be rate limited
         if request_count > 10:
@@ -83,7 +83,7 @@ class TestAPIRateLimiting:
             # Note: This test depends on the actual rate limiting configuration
             pass  # Rate limiting behavior depends on configuration
         
-        # All responses should be valid HTTP status codes
+        # All responses should be valid HTTP status codes (updated to include 429)
         for status_code in responses:
             assert status_code in [200, 201, 401, 404, 429, 500]
     

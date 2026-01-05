@@ -10,6 +10,7 @@ import ErrorDisplay from '../ErrorDisplay';
 import NetworkStatus from '../NetworkStatus';
 import ChatInput from '../ChatInput';
 import { categorizeError, retryWithBackoff, InputPreserver, NetworkChecker } from '../../utils/errorUtils';
+import { TestProviders } from '../../test-utils/TestProviders';
 
 // Clean up after each test to prevent interference
 afterEach(() => {
@@ -33,14 +34,16 @@ const errorInfoArbitrary = fc.record({
   message: fc.string({ minLength: 10, maxLength: 200 })
     .filter(s => s.trim().length > 9)
     .filter(s => /^[a-zA-Z0-9\s.,!?-]+$/.test(s))
-    .map(s => s.replace(/\s+/g, ' ').trim()),
+    .map(s => s.replace(/\s+/g, ' ').trim())
+    .filter(s => s.length > 0), // Ensure non-empty after processing
   canRetry: fc.boolean(),
   retryAfter: fc.option(fc.integer({ min: 1, max: 300 }), { nil: undefined }),
   userAction: fc.option(
     fc.string({ minLength: 10, maxLength: 100 })
       .filter(s => s.trim().length > 9)
       .filter(s => /^[a-zA-Z0-9\s.,!?-]+$/.test(s))
-      .map(s => s.replace(/\s+/g, ' ').trim()), 
+      .map(s => s.replace(/\s+/g, ' ').trim())
+      .filter(s => s.length > 0), // Ensure non-empty after processing
     { nil: undefined }
   ),
 });
@@ -338,15 +341,17 @@ describe('Error Handling Property Tests', () => {
           const mockOnSendMessage = jest.fn();
           
           const { container } = render(
-            <div data-testid="input-container">
-              <ChatInput
-                onSendMessage={mockOnSendMessage}
-                isLoading={false}
-                disabled={false}
-                maxLength={maxLength}
-                hasDocuments={hasDocuments}
-              />
-            </div>
+            <TestProviders>
+              <div data-testid="input-container">
+                <ChatInput
+                  onSendMessage={mockOnSendMessage}
+                  isLoading={false}
+                  disabled={false}
+                  maxLength={maxLength}
+                  hasDocuments={hasDocuments}
+                />
+              </div>
+            </TestProviders>
           );
 
           const textarea = container.querySelector('textarea');

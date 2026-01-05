@@ -164,7 +164,7 @@ This implementation plan breaks down the chat UI improvements into discrete, man
     - Handle citation resource errors gracefully
     - _Requirements: 8.4_
 
-- [-] 9. Integration and testing
+- [x] 9. Integration and testing
   - [x] 9.1 Integrate all components in ChatInterface
     - Wire together all enhanced components
     - Ensure proper state management across components
@@ -172,13 +172,13 @@ This implementation plan breaks down the chat UI improvements into discrete, man
     - Test complete user flows
     - _Requirements: All requirements_
 
-  - [-] 9.2 Write integration tests
+  - [x] 9.2 Write integration tests
     - Test complete user workflows (create, chat, delete sessions)
     - Test error scenarios and recovery
     - Test keyboard navigation and accessibility
     - _Requirements: All requirements_
 
-- [ ] 10. Final checkpoint - Ensure all tests pass
+- [x] 10. Final checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes
