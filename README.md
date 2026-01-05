@@ -87,6 +87,14 @@ A fully local document management and chat system that enables users to upload, 
    - Backend API: http://localhost:8000
    - API Documentation: http://localhost:8000/docs
 
+### Default Login Credentials
+
+For initial setup and testing, use these default admin credentials:
+- **Username**: `admin`
+- **Password**: `admin`
+
+> **Security Note**: Change the default admin password in production by updating the `ADMIN_PASSWORD` environment variable in your `.env` file.
+
 ### Docker Deployment
 
 ```bash
